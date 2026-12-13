@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="om">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Munawar AI Tik App</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #0b0d12; color: #fff; display: flex; justify-content: center; min-height: 100vh; }
+    .app { width: 100%; max-width: 460px; min-height: 100vh; background: #11151f; display: flex; flex-direction: column; justify-content: space-between; border-left: 1px solid #222938; border-right: 1px solid #222938; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #151a27; border-bottom: 1px solid #222938; position: sticky; top: 0; z-index: 10; }
+    .brand { font-weight: bold; font-size: 16px; color: #38bdf8; }
+    .top-tabs { display: flex; gap: 14px; }
+    .tab-btn { background: none; border: none; color: #94a3b8; font-size: 14px; font-weight: bold; cursor: pointer; padding-bottom: 4px; }
+    .tab-btn.active { color: #fff; border-bottom: 2px solid #38bdf8; }
+    .content { flex: 1; padding: 14px; overflow-y: auto; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .video-card { background: #181f2f; border: 1px solid #263046; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    .video-box { background: linear-gradient(135deg, #1e293b, #0f172a); border-radius: 10px; height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px; margin-bottom: 12px; }
+    .badge { background: #38bdf8; color: #09111e; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 999px; margin-bottom: 8px; }
+    .video-title { font-size: 17px; font-weight: bold; margin-bottom: 6px; }
+    .video-desc { font-size: 13px; color: #cbd5e1; }
+    .sound-row { display: flex; justify-content: space-between; align-items: center; background: #11151f; padding: 8px 12px; border-radius: 8px; margin-bottom: 10px; font-size: 13px; }
+    .btn-mini { background: #253047; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .actions { display: flex; justify-content: space-around; gap: 8px; }
+    .action-btn { flex: 1; background: #11151f; color: #e2e8f0; border: 1px solid #28334a; padding: 8px 6px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+    .action-btn.liked { border-color: #f43f5e; color: #fb7185; }
+    .action-btn.saved { border-color: #facc15; color: #fde047; }
+    .comments-box { margin-top: 10px; background: #11151f; border-radius: 8px; padding: 10px; display: none; }
+    .comments-box.open { display: block; }
+    .comment-item { font-size: 12px; color: #cbd5e1; padding: 4px 0; border-bottom: 1px solid #1e2638; }
+    .comment-form { display: flex; gap: 6px; margin-top: 8px; }
+    .input { width: 100%; background: #0d111a; color: #fff; border: 1px solid #2b364d; border-radius: 8px; padding: 9px 10px; font-size: 13px; margin-bottom: 10px; }
+    .btn-primary { background: #38bdf8; color: #07101c; border: none; font-weight: bold; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+    .card { background: #181f2f; border: 1px solid #263046; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .card h3 { font-size: 15px; margin-bottom: 8px; color: #38bdf8; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { background: #222c42; padding: 6px 10px; border-radius: 999px; font-size: 12px; }
+    .bottom-nav { display: grid; grid-template-columns: repeat(5, 1fr); background: #151a27; border-top: 1px solid #222938; padding: 8px 4px; position: sticky; bottom: 0; }
+    .nav-btn { background: none; border: none; color: #94a3b8; font-size: 11px; cursor: pointer; padding: 4px 2px; }
+    .nav-btn.active { color: #38bdf8; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <div class="brand">Munawar AI Tik</div>
+      <div class="top-tabs">
+        <button class="tab-btn active" id="tabForYou" onclick="setFeedMode('foryou')">For You</button>
+        <button class="tab-btn" id="tabFollowing" onclick="setFeedMode('following')">Following</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="page active" id="page-home">
+        <div id="feedList"></div>
+      </div>
+
+      <div class="page" id="page-discover">
+        <div class="card">
+          <h3>Barbaadi (Discover)</h3>
+          <input class="input" id="searchInput" placeholder="Mata duree ykn uumaa barbaadi..." oninput="renderDiscover()" />
+          <div class="tag-list">
+            <span class="tag">#AfaanOromoo</span>
+            <span class="tag">#ViidiyooGabaabaa</span>
+            <span class="tag">#Jimma</span>
+            <span class="tag">#AI</span>
+            <span class="tag">#Walaloo</span>
+          </div>
+        </div>
+        <div id="discoverList"></div>
+      </div>
+
+      <div class="page" id="page-create">
+        <div class="card">
+          <h3>Viidiyoo Haaraa Uumi (Create)</h3>
+          <input class="input" id="newTitle" placeholder="Mata duree viidiyoo..." />
+          <input class="input" id="newCreator" placeholder="Maqaa uumaa (fakkeenyaaf: @munawar)" />
+          <input class="input" id="newSound" placeholder="Maqaa sagalee / to'annoo sagalee..." />
+          <textarea class="input" id="newDesc" rows="3" placeholder="Ibsa gabaabaa viidiyoo..."></textarea>
+          <button class="btn-primary" onclick="addVideo()">Gara Feeditti Dabarsi</button>
+        </div>
+      </div>
+
+      <div class="page" id="page-inbox">
+        <div class="card">
+          <h3>Inbox &amp; Beeksisa</h3>
+          <p class="video-desc">• Namoonni viidiyoo kee jaallataniiru (Likes).</p>
+          <p class="video-desc" style="margin-top:6px;">• Yaada haaraa (Comments) fi ergaa gabaabaa asitti mul'ata.</p>
+        </div>
+      </div>
+
+      <div class="page" id="page-profile">
+        <div class="card">
+          <h3>Profile Keessaa</h3>
+          <p class="video-title">@munawar_ai_tik</p>
+          <p class="video-desc">Appii viidiyoo gabaabaa (short-video) Afaan Oromootiin qophaa'e.</p>
+          <div style="display:flex; gap:14px; margin-top:12px; font-size:13px;">
+            <span><strong id="profVideos">0</strong> Viidiyoo</span>
+            <span><strong id="profLikes">0</strong> Likes</span>
+            <span><strong id="profSaved">0</strong> Saved</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-btn active" id="nav-home" onclick="switchPage('home')">Home</button>
+      <button class="nav-btn" id="nav-discover" onclick="switchPage('discover')">Discover</button>
+      <button class="nav-btn" id="nav-create" onclick="switchPage('create')">Create</button>
+      <button class="nav-btn" id="nav-inbox" onclick="switchPage('inbox')">Inbox</button>
+      <button class="nav-btn" id="nav-profile" onclick="switchPage('profile')">Profile</button>
+    </div>
+  </div>
+
+  <script>
+    let feedMode = "foryou";
+    let videos = [
+      {
+        id: 1,
+        creator: "@munawar",
+        following: true,
+        title: "Afaan Oromoo Short Clips #1",
+        desc: "Klippii gabaabaa qophii aadaa fi tajaajila dijitaalaa irratti xiyyeeffatu.",
+        sound: "To'annoo Sagalee: Sagalee Jalqabaa - Oromia Beat",
+        muted: true,
+        likes: 24,
+        liked: false,
+        saved: false,
+        comments: ["Baay'ee nama gammachiisa!", "Itti fufaa!"]
+      },
+      {
+        id: 2,
+        creator: "@jimma_creator",
+        following: false,
+        title: "Yaada Haaraa & Kaka'umsa",
+        desc: "Tajaajiloota ammayyaa kan akka For You, Likes, Comments, Saves, fi Share.",
+        sound: "To'annoo Sagalee: Muuziqaa Gabaabaa #2",
+        muted: true,
+        likes: 15,
+        liked: false,
+        saved: false,
+        comments: ["Gaaridha"]
+      }
+    ];
+
+    function switchPage(page) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("page-" + page).classList.add("active");
+      document.getElementById("nav-" + page).classList.add("active");
+      if (page === "discover") renderDiscover();
+      if (page === "profile") renderProfile();
+    }
+
+    function setFeedMode(mode) {
+      feedMode = mode;
+      document.getElementById("tabForYou").classList.toggle("active", mode === "foryou");
+      document.getElementById("tabFollowing").classList.toggle("active", mode === "following");
+      renderFeed();
+    }
+
+    function toggleSound(id) {
+      const v = videos.find(item => item.id === id);
+      if (v) { v.muted = !v.muted; renderFeed(); }
+    }
+
+    function toggleLike(id) {
+      const v = videos.find(item => item.id === id);
+      if (v) {
+        v.liked = !v.liked;
+        v.likes += v.liked ? 1 : -1;
+        renderFeed();
+      }
+    }
+
+    function toggleSave(id) {
+      const v = videos.find(item => item.id === id);
+      if (v) { v.saved = !v.saved; renderFeed(); }
+    }
+
+    function shareVideo(title) {
+      if (navigator.share) {
+        navigator.share({ title: title, text: title + " - Munawar AI Tik App" }).catch(() => {});
+      } else {
+        alert("Liinkiin qooduuf qophaa'eera: " + title);
+      }
+    }
+
+    function toggleComments(id) {
+      const box = document.getElementById("comments-" + id);
+      if (box) box.classList.toggle("open");
+    }
+
+    function addComment(e, id) {
+      e.preventDefault();
+      const input = document.getElementById("comment-input-" + id);
+      const text = input.value.trim();
+      if (!text) return;
+      const v = videos.find(item => item.id === id);
+      if (v) {
+        v.comments.push(text);
+        input.value = "";
+        renderFeed();
+        document.getElementById("comments-" + id).classList.add("open");
+      }
+    }
+
+    function addVideo() {
+      const title = document.getElementById("newTitle").value.trim();
+      const creator = document.getElementById("newCreator").value.trim() || "@munawar";
+      const sound = document.getElementById("newSound").value.trim() || "To'annoo Sagalee: Sagalee Haaraa";
+      const desc = document.getElementById("newDesc").value.trim() || "Viidiyoo haaraa Munawar AI Tik App irratti maxxanfame.";
+      if (!title) { alert("Maaloo mata duree viidiyoo galchi."); return; }
+
+      videos.unshift({
+        id: Date.now(),
+        creator: creator.startsWith("@") ? creator : "@" + creator,
+        following: true,
+        title,
+        desc,
+        sound: sound.startsWith("To'annoo") ? sound : "To'annoo Sagalee: " + sound,
+        muted: true,
+        likes: 1,
+        liked: true,
+        saved: false,
+        comments: []
+      });
+
+      document.getElementById("newTitle").value = "";
+      document.getElementById("newDesc").value = "";
+      switchPage("home");
+      renderFeed();
+    }
+
+    function videoCardHTML(v) {
+      return `
+        <div class="video-card">
+          <div class="video-box">
+            <span class="badge">${v.creator}</span>
+            <div class="video-title">${v.title}</div>
+            <div class="video-desc">${v.desc}</div>
+          </div>
+          <div class="sound-row">
+            <span>${v.sound}</span>
+            <button class="btn-mini" onclick="toggleSound(${v.id})">${v.muted ? "Sagalee Bani (Unmute)" : "Callisiisi (Mute)"}</button>
+          </div>
+          <div class="actions">
+            <button class="action-btn ${v.liked ? "liked" : ""}" onclick="toggleLike(${v.id})">Like (${v.likes})</button>
+            <button class="action-btn" onclick="toggleComments(${v.id})">Comment (${v.comments.length})</button>
+            <button class="action-btn ${v.saved ? "saved" : ""}" onclick="toggleSave(${v.id})">${v.saved ? "Saved" : "Save"}</button>
+            <button class="action-btn" onclick="shareVideo('${v.title.replace(/'/g, "\\'")}')">Share</button>
+          </div>
+          <div class="comments-box" id="comments-${v.id}">
+            ${v.comments.map(c => `<div class="comment-item">${c}</div>`).join("") || `<div class="comment-item">Yaadni hin jiru.</div>`}
+            <form class="comment-form" onsubmit="addComment(event, ${v.id})">
+              <input class="input" style="margin:0" id="comment-input-${v.id}" placeholder="Yaada barreessi..." />
+              <button class="btn-primary" type="submit">Ergi</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFeed() {
+      const list = document.getElementById("feedList");
+      const filtered = feedMode === "following" ? videos.filter(v => v.following) : videos;
+      list.innerHTML = filtered.length ? filtered.map(videoCardHTML).join("") : `<div class="card"><p class="video-desc">Viidiyoon hordoftan hin jiru.</p></div>`;
+    }
+
+    function renderDiscover() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase();
+      const list = document.getElementById("discoverList");
+      const matches = videos.filter(v => v.title.toLowerCase().includes(q) || v.creator.toLowerCase().includes(q) || v.desc.toLowerCase().includes(q));
+      list.innerHTML = matches.map(videoCardHTML).join("");
+    }
+
+    function renderProfile() {
+      document.getElementById("profVideos").textContent = videos.length;
+      document.getElementById("profLikes").textContent = videos.reduce((acc, v) => acc + v.likes, 0);
+      document.getElementById("profSaved").textContent = videos.filter(v => v.saved).length;
+    }
+
+    renderFeed();
+  </script>
+</body>
+</html>
